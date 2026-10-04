@@ -110,7 +110,7 @@ in
     home-manager.users.${username}.home.packages = [
       create-cache
       pkgs.llama-cpp-codacus
-      pkgs.opencode
+      pkgs.opencode2
       pkgs.github-copilot-cli
     ];
     systemd.services.llama-cpp.serviceConfig.Environment = [

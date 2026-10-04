@@ -88,6 +88,7 @@
                         fi
                       '';
                     });
+                opencode2 = prev.callPackage ./overlays/opencode2 { };
                 cubyz-bin = prev.callPackage ./overlays/cubyz-bin { };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };
