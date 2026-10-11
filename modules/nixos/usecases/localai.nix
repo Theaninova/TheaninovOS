@@ -24,14 +24,14 @@ let
         parallel = 1;
         cpu-moe = true;
         load-mode = "mmap";
-        lazy-mode = "on";
+        lazy-mode = "off";
         flash-attn = "on";
 
         mmproj = "/mnt/llms/Qwen3.8-Flash/mmproj-Qwen3.8-Flash-Next-BF16.gguf";
         no-mmproj-offload = true;
 
-        # moe-cache-profile = "/mnt/llms/Qwen3.8-Flash/trace/qwen-merged.csv";
-        # moe-cache-slots = 48;
+        moe-cache-profile = "/mnt/llms/Qwen3.8-Flash/trace/qwen-merged.csv";
+        moe-cache-slots = 32;
 
         /*
           spec-type = "draft-mtp";
@@ -46,7 +46,7 @@ let
         */
         cache-reuse = 256;
         fit = "on";
-        #no-sched-async-cpu = true;
+        no-sched-async-cpu = true;
 
         cache-ram = 16384;
         cache-idle-slots = true;
@@ -55,7 +55,7 @@ let
         kv-unified = true;
         cache-type-k = "q8_0";
         cache-type-v = "q8_0";
-        ctx-size = 262144; # 150000; # 131072;
+        ctx-size = 200000; # 262144; # 150000; # 131072;
         batch-size = 2048;
         ubatch-size = 512;
         jinja = true;
@@ -118,9 +118,18 @@ in
       "HIP_VISIBLE_DEVICES=0"
       "ROC_ENABLE_PRE_VEGA=1"
     ];
+    #systemd.services."user@1000".serviceConfig.LimitNOFILE = "32768";
+    security.pam.loginLimits = [
+      {
+        domain = "*";
+        item = "memlock";
+        type = "-";
+        value = "unlimited";
+      }
+    ];
     services = {
       llama-cpp = {
-        enable = true;
+        enable = false;
         package = pkgs.llama-cpp-codacus;
         settings = {
           host = "127.0.0.1";

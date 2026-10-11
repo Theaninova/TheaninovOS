@@ -13,6 +13,7 @@
     packages = with pkgs; [
       blueman
       kdePackages.okular
+      opencode2
       bitbox
       gamma-launcher
       (pkgs.writeShellApplication {
@@ -22,6 +23,10 @@
         '';
       })
     ];
+  };
+  theme.md3-evo = {
+    padding = 2;
+    radius = 12;
   };
   services.nextcloud-client.enable = true;
   systemd.user.services = {

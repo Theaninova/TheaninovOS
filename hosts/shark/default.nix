@@ -148,6 +148,9 @@
   ];
 
   users.users.${username} = {
+    openssh.authorizedKeys.keys = [
+      (builtins.readFile ../../admins/theaninova.id_ed25519_sk.pub)
+    ];
     isNormalUser = true;
     extraGroups = [
       "scanner"

@@ -49,12 +49,12 @@ in
       description = "The transparency of apps";
     };
     radius = lib.mkOption {
-      type = lib.types.ints.positive;
+      type = lib.types.int;
       default = 24;
       description = "The radius of the corners";
     };
     padding = lib.mkOption {
-      type = lib.types.ints.positive;
+      type = lib.types.int;
       default = 12;
       description = "The padding of the windows";
     };

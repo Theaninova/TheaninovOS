@@ -23,7 +23,7 @@ in
   config = mkIf cfg.enable {
     fonts.fontconfig.subpixel.rgba = "bgr";
     hardware.gbmonctl.enable = true;
-    boot.kernelParams = [ "video=DP-3:3840x2160-30@144" ];
+    # boot.kernelParams = [ "video=DP-3:3840x2160-30@144" ];
     services.colord.enable = true;
     environment.systemPackages = [
       (pkgs.runCommand "fv43u_icc" { } ''
@@ -50,7 +50,7 @@ in
           render.direct_scanout = 0;
           xwayland.force_zero_scaling = true;
           misc.vrr = 2; # VA suffers from VRR flicker
-          quirks.prefer_hdr = 1;
+          # quirks.prefer_hdr = 1;
           cursor = {
             min_refresh_rate = 48;
             no_break_fs_vrr = 1;
@@ -68,7 +68,7 @@ in
           mode = "3840x2160@144";
           position = "0x0";
           scale = 1;
-          bitdepth = 10;
+          #bitdepth = 10;
           reserved_area.top = 80;
           sdr_min_luminance = 0.25;
           sdr_max_luminance = 250;

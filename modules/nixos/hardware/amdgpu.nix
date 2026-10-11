@@ -38,12 +38,17 @@ in
 
     boot = {
       # https://docs.kernel.org/gpu/amdgpu/module-parameters.html
-      kernelParams = [
-        "amdgpu.seamless=1"
-        "amdgpu.freesync_video=1"
-      ];
+      /*
+        kernelParams = [
+          "amdgpu.seamless=1"
+          "amdgpu.freesync_video=1"
+        ];
+      */
+      kernelParams = [ "amdgpu.ppfeaturemask=0xffffffff" ];
       initrd.kernelModules = [ "amdgpu" ];
     };
+
+    services.lact.enable = true;
 
     environment.systemPackages = with pkgs; [
       amdgpu_top
