@@ -12,29 +12,10 @@
 
     quiet.enable = true;
 
-    # kernelPackages = pkgs.linuxPackages_xanmod_stable;
+    kernelPackages = pkgs.linuxPackages_xanmod_stable;
     kernelModules = [
       "sg"
-      # "it87"
     ];
-    /*
-      extraModulePackages = with config.boot.kernelPackages; [
-        (it87.overrideAttrs (
-          final: prev: {
-            version = "2.0.0";
-            src = pkgs.fetchFromGitHub {
-              owner = "frankcrawford";
-              repo = "it87";
-              rev = "v2.0";
-              hash = "sha256-ppehUInlPRKqiTBxEVGYwB/aHGyVGTYkoRJK4F67phg=";
-            };
-          }
-        ))
-      ];
-      extraModprobeConfig = ''
-        options it87 ignore_resource_conflict=1 force_id=0x8689
-      '';
-    */
 
     kernel.sysctl."vm.swappiness" = 1;
 
@@ -221,6 +202,7 @@
     fzf
     eza
     yazi
+    shellcheck
     # docker
     ausweisapp
   ];

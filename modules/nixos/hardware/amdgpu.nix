@@ -38,17 +38,18 @@ in
 
     boot = {
       # https://docs.kernel.org/gpu/amdgpu/module-parameters.html
-      /*
-        kernelParams = [
-          "amdgpu.seamless=1"
-          "amdgpu.freesync_video=1"
-        ];
-      */
-      kernelParams = [ "amdgpu.ppfeaturemask=0xffffffff" ];
+      # kernelParams = [ "amdgpu.ppfeaturemask=0xffffffff" ];
+      # https://github.com/hyprwm/Hyprland/issues/16287#issuecomment-5839449398
+      # The format can be [Non-Compute] or [GFX,Compute,SDMA,Video]
+      kernelParams = [
+        "amdgpu.lockup_timeout=60000"
+        "amdgpu.gpu_recovery=1"
+      ];
       initrd.kernelModules = [ "amdgpu" ];
     };
 
     services.lact.enable = true;
+    hardware.amdgpu.overdrive.enable = true;
 
     environment.systemPackages = with pkgs; [
       amdgpu_top
