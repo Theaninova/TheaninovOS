@@ -70,7 +70,16 @@ in
         };
       */
     };
-    # fix pinentry on non-gnome
-    services.dbus.packages = with pkgs; [ gcr_4 ];
+    # fix pinentry on non-gnome: pinentry-gnome3 (and gnome-keyring's
+    # unlock prompts) are served by gcr-3's D-Bus prompter, which owns
+    # org.gnome.keyring.{Private,System}Prompter. gcr-4 ships no
+    # share/dbus-1/services files at all, so with only gcr_4 registered
+    # the prompter can't be activated, pinentry-gnome3 fails, and
+    # gpg-agent falls back to a curses pinentry on the caller's tty
+    # (the glitchy window you get from neovide). Keep both ABIs.
+    services.dbus.packages = with pkgs; [
+      gcr_3
+      gcr_4
+    ];
   };
 }
