@@ -1,4 +1,4 @@
-{ pkgs, homeDirectory, ... }:
+{ pkgs, config, homeDirectory, ... }:
 {
   services = {
     gpg-agent = {
@@ -14,4 +14,12 @@
     # system config: see shell.components.gnome-keyring (modules/nixos/shell/gnome-keyring.nix)
     gnome-keyring.enable = true;
   };
+
+  # scdaemon's built-in CCID driver claims the YubiKey outright whenever pcscd
+  # is not up, and pcscd can then open the reader no more - card prompts loop on
+  # "insert key". Keep scdaemon on the PC/SC daemon (see the pcscd unit tweaks in
+  # modules/nixos/desktops/hyprland.nix).
+  home.file."${config.programs.gpg.homedir}/scdaemon.conf".text = ''
+    disable-ccid
+  '';
 }

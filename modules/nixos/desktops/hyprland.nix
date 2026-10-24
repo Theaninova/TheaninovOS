@@ -117,5 +117,20 @@ in
       gvfs.enable = true;
     };
     programs.dconf.enable = true;
+
+    # The packaged pcscd unit is socket-activated and runs with auto-exit (-x),
+    # so it exits as soon as no client is attached. If scdaemon starts while
+    # pcscd is gone it falls back to its built-in CCID driver, which claims the
+    # USB interface outright; pcscd can then never claim the key again
+    # ("Can't claim interface …: LIBUSB_ERROR_BUSY") and every card operation
+    # loops on "insert key" until the next reboot. Start pcscd at boot and keep
+    # it alive so the reader belongs to pcscd.
+    systemd.services.pcscd = {
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig.ExecStart = lib.mkForce [
+        ""
+        "${lib.getExe config.services.pcscd.package} -f -c /etc/reader.conf"
+      ];
+    };
   };
 }
