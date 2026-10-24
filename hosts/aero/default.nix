@@ -45,8 +45,8 @@
 
   shell.components = {
     firefox-pip.enable = true;
-    gnome-keyring.enable = true;
     grimblast.enable = true;
+    gnome-keyring.enable = true;
     hyprpicker.enable = true;
     kde-connect.enable = true;
     kitty.enable = true;
@@ -54,19 +54,19 @@
     walker.enable = true;
     waybar = {
       enable = true;
-      mobile = true;
+      home-assistant = true;
     };
   };
-  desktops = {
-    hyprland.enable = true;
+  desktops.hyprland = {
+    enable = true;
+    scrolling = true;
   };
   locale.preset.theaninova.enable = true;
 
   services.xserver = {
     xkb = {
-      #variant = "altgr-intl";
-      #layout = "us";
-      layout = "de";
+      variant = "altgr-intl";
+      layout = "us";
     };
     videoDrivers = [ "nvidia" ];
   };
