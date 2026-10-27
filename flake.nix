@@ -64,6 +64,16 @@
             };
             overlays = [
               (final: prev: {
+                # Injected into every kernel package set, so hosts get the module
+                # built for their own `boot.kernelPackages`.
+                kernelPackagesExtensions = prev.kernelPackagesExtensions ++ [
+                  (
+                    finalKernelPackages: _:
+                    {
+                      aorus-laptop = finalKernelPackages.callPackage ./overlays/aorus-laptop { };
+                    }
+                  )
+                ];
                 llama-cpp-codacus =
                   (llama-cpp-3-pkgs.llama-cpp.override {
                     rocmSupport = true;
@@ -88,11 +98,13 @@
                         fi
                       '';
                     });
+                strata = prev.callPackage ./overlays/strata { };
                 opencode2 = prev.callPackage ./overlays/opencode2 { };
                 cubyz-bin = prev.callPackage ./overlays/cubyz-bin { };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };
                 gbmonctl = prev.callPackage ./overlays/gbmonctl { };
+                cc-plugin-custom-device = prev.callPackage ./overlays/cc-plugin-custom-device { };
                 lpc21isp = prev.callPackage ./overlays/lpc21isp { };
                 rquickshare = prev.callPackage ./overlays/rquickshare { };
                 rastertokpsl-re = prev.callPackage ./overlays/rastertokpsl-re { };

@@ -10,6 +10,7 @@
     ./fonts/nerd-fonts.nix
     ./fonts/open-dyslexic.nix
 
+    ./hardware/aorus-laptop.nix
     ./hardware/audio-share.nix
     ./hardware/astro-a50.nix
     ./hardware/audio.nix

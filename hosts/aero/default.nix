@@ -72,6 +72,11 @@
   };
 
   hardware = {
+    aorus-laptop = {
+      enable = true;
+      userControl = true;
+      coolercontrol = true;
+    };
     audio.preset.pipewire.enable = true;
     cc1.enable = true;
 
@@ -106,6 +111,7 @@
   services.airprint.enable = true;
 
   programs.zsh.enable = true;
+  programs.coolercontrol.enable = true;
   security.sudo.configFile = ''
     Defaults env_reset,pwfeedback,passprompt="󰟵  "
   '';
