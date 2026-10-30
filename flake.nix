@@ -1,7 +1,6 @@
 {
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    llama-cpp-3-nixpkgs.url = "github:nixos/nixpkgs/d6524aaca2ff07876657ae2b323f24be4874944b";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -41,7 +40,6 @@
       nix-flatpak,
       tidalcycles,
       walker,
-      llama-cpp-3-nixpkgs,
       ...
     }@inputs:
     let
@@ -51,9 +49,6 @@
         config:
         (eachSystem (
           system:
-          let
-            llama-cpp-3-pkgs = import llama-cpp-3-nixpkgs { inherit system; };
-          in
           import nixpkgs {
             inherit system;
             config = config // {
@@ -67,37 +62,10 @@
                 # Injected into every kernel package set, so hosts get the module
                 # built for their own `boot.kernelPackages`.
                 kernelPackagesExtensions = prev.kernelPackagesExtensions ++ [
-                  (
-                    finalKernelPackages: _:
-                    {
-                      aorus-laptop = finalKernelPackages.callPackage ./overlays/aorus-laptop { };
-                    }
-                  )
+                  (finalKernelPackages: _: {
+                    aorus-laptop = finalKernelPackages.callPackage ./overlays/aorus-laptop { };
+                  })
                 ];
-                llama-cpp-codacus =
-                  (llama-cpp-3-pkgs.llama-cpp.override {
-                    rocmSupport = true;
-                  }).overrideAttrs
-                    (oldAttrs: {
-                      version = "moe-cache";
-                      src = llama-cpp-3-pkgs.fetchFromGitHub {
-                        owner = "thecodacus";
-                        repo = "llama.cpp";
-                        rev = "perf";
-                        hash = "sha256-2PjGTayN9FiTbBx7BMnQHD9ihj0hvWFaD1TdgxGs0t8=";
-                      };
-                      nativeBuildInputs = (oldAttrs.nativeBuildInputs or [ ]) ++ [ llama-cpp-3-pkgs.patchelf ];
-                      cmakeFlags = (oldAttrs.cmakeFlags or [ ]) ++ [
-                        "-DGGML_HIP=ON"
-                        "-DAMDGPU_TARGETS=gfx1030"
-                      ];
-                      postInstall = (oldAttrs.postInstall or "") + ''
-                        if [ -f bin/llama-moe-trace ]; then
-                          cp bin/llama-moe-trace $out/bin/
-                          ${llama-cpp-3-pkgs.patchelf}/bin/patchelf --shrink-rpath --allowed-rpath-prefixes "$out" "$out/bin/llama-moe-trace"
-                        fi
-                      '';
-                    });
                 strata = prev.callPackage ./overlays/strata { };
                 opencode2 = prev.callPackage ./overlays/opencode2 { };
                 cubyz-bin = prev.callPackage ./overlays/cubyz-bin { };

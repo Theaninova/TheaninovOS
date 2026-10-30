@@ -55,7 +55,7 @@
     ghidra
     kdePackages.kate
     tinymist
-    typewriter
+    typesetter
 
     # utils
     kdePackages.ark

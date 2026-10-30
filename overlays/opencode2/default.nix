@@ -4,6 +4,7 @@
   bun,
   darwin,
   fetchFromGitHub,
+  gcc-unwrapped,
   installShellFiles,
   makeWrapper,
   models-dev,
@@ -143,6 +144,9 @@ stdenv.mkDerivation (finalAttrs: {
     runHook postBuild
   '';
 
+  # Runtime-installed plugins ship prebuilt native modules (opencode-mem pulls
+  # onnxruntime-node). The bun-compiled binary declares no RUNPATH and needs only
+  # libc, so dlopen of those modules cannot resolve libstdc++.so.6 on NixOS.
   installPhase = ''
     runHook preInstall
 
@@ -159,6 +163,7 @@ stdenv.mkDerivation (finalAttrs: {
         )
       } \
       --set OPENCODE_DISABLE_AUTOUPDATE true \
+      --prefix LD_LIBRARY_PATH : ${lib.getLib gcc-unwrapped}/lib \
       --run '
         # nixpkgs previously built OpenCode with OPENCODE_CHANNEL=stable. "stable"
         # is no longer an upstream channel, so it caused OpenCode to store its database

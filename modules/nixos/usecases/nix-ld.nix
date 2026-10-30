@@ -110,7 +110,7 @@ in
       freeglut
       libjpeg
       libpng
-      libpng12
+      # libpng12 deprecated
       libsamplerate
       libmikmod
       libtheora
