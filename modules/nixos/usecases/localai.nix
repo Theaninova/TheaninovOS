@@ -28,6 +28,7 @@ in
       "HIP_VISIBLE_DEVICES=0"
       "ROC_ENABLE_PRE_VEGA=1"
     ];
+    security.rtkit.enable = true;
     security.pam.loginLimits = [
       {
         domain = "*";
