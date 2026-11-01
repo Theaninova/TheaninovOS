@@ -66,8 +66,6 @@
                     aorus-laptop = finalKernelPackages.callPackage ./overlays/aorus-laptop { };
                   })
                 ];
-                strata = prev.callPackage ./overlays/strata { };
-                opencode2 = prev.callPackage ./overlays/opencode2 { };
                 cubyz-bin = prev.callPackage ./overlays/cubyz-bin { };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };

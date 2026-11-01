@@ -22,11 +22,6 @@
       efi.canTouchEfiVariables = true;
     };
     initrd = {
-      availableKernelModules = [ "tpm_tis" ];
-      systemd = {
-        enable = true;
-        tpm2.enable = true;
-      };
       luks.devices."luks-52ef6970-af53-43e6-8b2f-0ff95dad2d23".device =
         "/dev/disk/by-uuid/52ef6970-af53-43e6-8b2f-0ff95dad2d23";
     };
@@ -72,18 +67,17 @@
   };
 
   hardware = {
-    aorus-laptop = {
-      enable = true;
-      userControl = true;
-      coolercontrol = true;
-    };
     audio.preset.pipewire.enable = true;
     cc1.enable = true;
 
     nvidia = {
       preset.proprietary.enable = true;
       prime = {
-        reverseSync.enable = true;
+        # reverseSync.enable = true;
+        # sync.enable = true;
+        offload.enable = lib.mkForce false;
+        sync.enable = lib.mkForce false;
+        reverseSync.enable = lib.mkForce false;
         intelBusId = "PCI:0:2:0";
         nvidiaBusId = "PCI:1:0:0";
       };
@@ -109,6 +103,8 @@
   };
 
   services.airprint.enable = true;
+
+  services.power-profiles-daemon.enable = true;
 
   programs.zsh.enable = true;
   programs.coolercontrol.enable = true;

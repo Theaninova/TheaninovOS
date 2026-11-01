@@ -13,7 +13,6 @@
     packages = with pkgs; [
       blueman
       kdePackages.okular
-      opencode2
       bitbox
       gamma-launcher
       (pkgs.writeShellApplication {

@@ -23,17 +23,16 @@ in
         master = {
           orientation = "right";
           mfact = 0.65;
-          always_keep_position = true;
+          always_keep_position = false;
         };
         xwayland.force_zero_scaling = true;
         misc.vrr = 0; # VA suffers from VRR flicker
       };
       workspace_rule = [
         {
-          workspace = "m[DP-1]";
+          workspace = "m[DP-2]";
           layout_opts = {
             orientation = "top";
-            always_keep_position = false;
           };
         }
       ];
@@ -45,7 +44,7 @@ in
           scale = 1;
         }
         {
-          output = "DP-1";
+          output = "DP-2";
           mode = "1920x1080@144";
           position = "auto-center-right";
           scale = 1;

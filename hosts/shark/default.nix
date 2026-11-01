@@ -22,13 +22,6 @@
       };
       efi.canTouchEfiVariables = true;
     };
-    initrd = {
-      availableKernelModules = [ "tpm_tis" ];
-      systemd = {
-        enable = true;
-        tpm2.enable = true;
-      };
-    };
   };
 
   xdg.forced-compliance.enable = true;

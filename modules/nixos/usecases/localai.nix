@@ -19,8 +19,8 @@ in
 
   config = mkIf cfg.enable {
     home-manager.users.${username}.home = {
-      packages = [
-        pkgs.opencode2
+      packages = with pkgs; [
+        opencode
       ];
     };
     systemd.services.llama-cpp.serviceConfig.Environment = [
