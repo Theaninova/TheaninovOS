@@ -46,8 +46,8 @@ in
             kb_variant = osConfig.services.xserver.xkb.variant;
             touchpad.natural_scroll = true;
           };
+          layers.layers_hog_keyboard_focus = false;
           misc = {
-            layers_hog_keyboard_focus = false;
             disable_hyprland_logo = true;
             disable_splash_rendering = true;
             vrr = lib.mkDefault 2;
