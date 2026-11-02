@@ -29,6 +29,7 @@ avail=$(ssh -o ControlPath="$CTL" "$AERO" df -BG --output=avail /home | tail -1 
 rsync -a --info=progress2 -e "$SSHOPT" "$P/wmmt-decomp/" "$AERO:$P/wmmt-decomp/"
 
 for d in "$P"/*; do
+  [ -d "$d" ] || continue   # stray files in ~/Projects (cdu.7z &co) are not transferred
   name=$(basename "$d")
   case "$SKIP" in
     *" $name "*) continue ;;
