@@ -13,7 +13,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "strata-engine";
   # project version of the engine build; keep in step with CMakeLists.txt on bumps
-  version = "0.1.49.2";
+  version = "0.1.55";
 
   src = strata-src;
 

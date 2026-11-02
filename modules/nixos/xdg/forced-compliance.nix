@@ -56,6 +56,10 @@ in
   config = lib.mkIf cfg.enable {
     nix.extraOptions = ''
       use-xdg-base-directories = true
+      # The eval cache is a per-user sqlite db under $XDG_CACHE_HOME/nix. A root
+      # shell that inherits this user's HOME/XDG (su, sudo -E) creates it as root,
+      # and unprivileged nix then fails to open it. No cache, no shared file.
+      eval-cache = false
     '';
 
     environment.etc."zshenv".text = lib.mkIf itgr.zsh ''

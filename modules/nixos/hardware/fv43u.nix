@@ -41,11 +41,19 @@ in
       };
       wayland.windowManager.hyprland.settings = {
         config = {
-          scrolling = {
-            column_width = 0.4;
-            focus_fit_method = 0;
-            fullscreen_on_one_column = false;
-            wrap_focus = false;
+          /*
+            scrolling = {
+              column_width = 0.4;
+              focus_fit_method = 0;
+              fullscreen_on_one_column = false;
+              wrap_focus = false;
+            };
+          */
+          general.layout = "master";
+          master = {
+            orientation = "center";
+            mfact = 0.5;
+            always_keep_position = true;
           };
           render.direct_scanout = 0;
           xwayland.force_zero_scaling = true;
@@ -69,7 +77,8 @@ in
           position = "0x0";
           scale = 1;
           #bitdepth = 10;
-          reserved_area.top = 80;
+          #reserved_area.top = 80;
+          reserved_area.top = 180;
           sdr_min_luminance = 0.25;
           sdr_max_luminance = 250;
           icc = toString ./fv43u.icc;

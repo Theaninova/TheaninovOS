@@ -14,6 +14,18 @@ in
     enable = lib.mkEnableOption (lib.mdDoc "Enable a pre-configured waybar setup");
     mobile = lib.mkEnableOption (lib.mdDoc "Mobile PC");
     home-assistant = lib.mkEnableOption (lib.mdDoc "Home Assistant");
+
+    strata = lib.mkEnableOption (lib.mdDoc "Strata request meter");
+
+    strataHost = lib.mkOption {
+      type = lib.types.str;
+      default = "127.0.0.1";
+      description = ''
+        Host serving Strata. The port comes from services.strata.port, so the meter
+        tracks the service; the API key is read from ~/.local/secrets/strata-api.key
+        (a bare key, or the STRATA_API_KEY=<key> form MONSTER's /etc/strata-api.key uses).
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -49,7 +61,8 @@ in
                     ]
                   else
                     [ ]
-                );
+                )
+                ++ (if cfg.strata then [ "custom/strata" ] else [ ]);
               modules-center = [
                 "clock"
               ];
@@ -152,6 +165,59 @@ in
                 return-type = "json";
                 interval = 30;
                 format = "{}";
+              };
+
+              # /metrics' live row: tok/s while a request decodes, the prompt read's
+              # progress while it is being read (prompt_read / prompt_total)
+              "custom/strata" = lib.mkIf cfg.strata {
+                return-type = "json";
+                interval = 2;
+                format = "{}";
+                exec = pkgs.writeShellScript "waybar-strata" ''
+                  KEY="/home/${username}/.local/secrets/strata-api.key"
+                  URL="http://${cfg.strataHost}:${toString config.services.strata.port}/metrics"
+
+                  raw=$(head -n1 "$KEY" 2>/dev/null | tr -d '[:space:]')
+                  case "$raw" in
+                    STRATA_API_KEY=*) key=''${raw#STRATA_API_KEY=} ;;
+                    *) key=$raw ;;
+                  esac
+
+                  body=$(${pkgs.curl}/bin/curl -s --max-time 2 -H "Authorization: Bearer $key" "$URL")
+                  if [ -z "$body" ]; then
+                    printf '{"text":"⏏ strata","class":"down","tooltip":"no answer from %s (strata down, or no key in %s)"}\n' "$URL" "$KEY"
+                    exit 0
+                  fi
+
+                  printf '%s' "$body" | ${pkgs.jq}/bin/jq -c '
+                    # a 401/403 body is {"error":{...}}: say that, never "idle"
+                    (.error // null) as $err
+                    | if $err != null then { text: "⏏ strata", class: "down",
+                        tooltip: "server: " + ($err.message // "error") }
+                      else
+                    (.live // {}) as $l
+                    | ($l.state // "unreachable") as $st
+                    | (if $st == "generating" then
+                         ((($l.tok_s // 0) * 10 | floor) / 10 | tostring) + " tps"
+                         + (if ($l.running // 1) > 1 then " ×" + ($l.running | tostring) else "" end)
+                       elif $st == "reading" then
+                         (((($l.prompt_read // 0) / ($l.prompt_total // 1)) * 100) | floor | tostring) + "%"
+                       elif $st == "unloaded" then "⏏ unloaded"
+                       else "Idle" end) as $text
+                    | { text: $text,
+                        class: $st,
+                        tooltip: [
+                          "state: " + $st,
+                          "tok/s " + ($l.tok_s // "-" | tostring) + "  mean " + ($l.tok_s_mean // "-" | tostring),
+                          "prefill " + ($l.prompt_read // "-" | tostring) + "/" + ($l.prompt_total // "-" | tostring)
+                            + "  " + ($l.prefill_tok_s_mean // "-" | tostring) + " tok/s",
+                          "running " + ($l.running // 0 | tostring) + "/" + ($l.parallel // 1 | tostring)
+                            + "  queued " + ($l.queued // 0 | tostring) + "  waiting " + ($l.waiting // 0 | tostring),
+                          "generated " + ($l.generated // "-" | tostring) + "/" + ($l.max_tokens // "-" | tostring)
+                        ] | join("\n") }
+                      end
+                  ';
+                '';
               };
 
               "custom/theme" = {

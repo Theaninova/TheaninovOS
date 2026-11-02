@@ -29,13 +29,6 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    # local checkout: the engine is built from the tree (untracked build dirs are
-    # excluded, the build needs the tracked sources + the untracked tuning table
-    # stays a runtime path, not a build input)
-    strata = {
-      url = "/home/theaninova/Projects/Strata";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
   };
 
   outputs =
@@ -100,13 +93,23 @@
                   rev = "3cf03257f219afbe7334045ff7c6a06ac68c627d";
                   hash = "sha256-SRGoXa+4ACBCB3eaG9XFYhMN1i0FyPEy9Rrer+dFGYI=";
                 };
+                # Pinned like any other source, not as a flake input: a path input
+                # exists only where the checkout lives, so `.#MONSTER` could not be
+                # evaluated from aero. The engine builds from tracked sources; the
+                # untracked tuning table stays a runtime path, not a build input.
+                strata-src = prev.fetchFromGitHub {
+                  owner = "Niko1221";
+                  repo = "Strata";
+                  rev = "c62d5e3a15b40ea51c96aae9e8d36928965f53ab";
+                  hash = "sha256-eFuyhZQQNoskUXGB/RkaPvBslg16PZjCS3c8xyl4oZk=";
+                };
                 strata = prev.callPackage ./overlays/strata {
-                  strata-src = inputs.strata;
+                  strata-src = final.strata-src;
                   rocmRoot = final.strataRocmRoot;
                   strata-llamacpp = final.strata-llamacpp;
                 };
                 strata-server = prev.callPackage ./overlays/strata/server.nix {
-                  strata-src = inputs.strata;
+                  strata-src = final.strata-src;
                 };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };

@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   ...
@@ -17,7 +18,14 @@
       "sg"
     ];
 
-    kernel.sysctl."vm.swappiness" = 1;
+    kernel.sysctl."vm.swappiness" = 0;
+
+    # xanmod ships zswap on with zstd. Its pool is RAM the model cannot use, and it
+    # moves anonymous pages to swap as soon as RAM fills - the "swaps the last few
+    # GB" behaviour. Strata's arena and streamed KV are page-locked and never
+    # swap; only the tail (server, vision reader, desktop) is, and that tail is
+    # what this keeps in RAM.
+    kernelParams = [ "zswap.enabled=0" "zswap.max_pool_percent=0" ];
 
     loader = {
       systemd-boot = {
@@ -29,6 +37,12 @@
   };
 
   xdg.forced-compliance.enable = true;
+
+  # MGLRU's thrashing valve: pages touched within the last second are kept in RAM
+  # (the OOM killer fires when they cannot be). 1000 is the kernel doc's own
+  # "no visible jank" figure; a box that runs this close to full should not ask
+  # for more, and 0 (the default) lets reclaim take whatever it likes.
+  systemd.tmpfiles.rules = [ "w+ /sys/kernel/mm/lru_gen/min_ttl_ms - - - 1000" ];
 
   usecases = {
     gaming.enable = true;
@@ -47,9 +61,31 @@
 
   services.strata = {
     enable = true;
-    # enableAtBoot flips with the mode switch (docs/hybrid-server-plan.md section 5)
-    enableAtBoot = false;
+    # 62 GiB of RAM, IQ3_XXS: the arena (42.9 GiB, page-locked) plus the dense
+    # side is ~60 GiB, so one live conversation at a time and no parking budget
+    # (the parking args in the service module are commented out). int8 KV costs
+    # 13.7 KB per context token: 1.75 GiB at 131K, 3.6 GiB at 262K.
+    # parallel > 1 needs --resident-budget-gib on the engine first (a smaller
+    # arena funds the extra slots).
+    parallel = 1;
+    cacheSlots = 2;
+    cacheMib = 8192;
+    # headless AI boot: strata starts with the machine, the graphical conflict,
+    # the reboot-on-crash and the health watchdog come with enableAtBoot
+    # (docs/hybrid-server-plan.md section 5). The headless boot target is the
+    # systemd.defaultUnit line below; the desktop is
+    # `systemctl isolate graphical.target` (greetd autologin).
+    enableAtBoot = true;
   };
+
+  # What systemd boots into: this option is what writes
+  # /etc/systemd/system/default.target, and greetd's module sets it to
+  # graphical.target by a plain assignment, so the headless boot overrides it
+  # with mkForce.  `systemctl set-default` is not available here:
+  # /etc/systemd/system is a symlink into the read-only closure and systemd
+  # refuses to write to those unit files ("Refusing to operate on linked unit
+  # file").  The desktop comes back with `systemctl isolate graphical.target`.
+  systemd.defaultUnit = lib.mkForce "multi-user.target";
 
   shell.components = {
     firefox-pip.enable = true;
@@ -95,7 +131,7 @@
       };
     };
     cc1.enable = true;
-    fv43u.enable = true;
+    fv43u.enable = false;
     astro-a50.enable = true;
     # virtual-camera.enable = true;
     hid-fanatecff.enable = true;
@@ -164,7 +200,21 @@
     Defaults env_reset,pwfeedback,passprompt="󰟵  "
   '';
   users.defaultUserShell = pkgs.zsh;
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+  };
+  users.users.root.openssh.authorizedKeys.keys = [
+    (builtins.readFile ../../admins/theaninova.id_ed25519_sk.pub)
+  ];
+
   users.users.${username} = {
+    openssh.authorizedKeys.keys = [
+      (builtins.readFile ../../admins/theaninova.id_ed25519_sk.pub)
+    ];
     isNormalUser = true;
     extraGroups = [
       "wireshark"

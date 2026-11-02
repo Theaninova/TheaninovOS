@@ -44,7 +44,7 @@
     walker.enable = true;
     waybar = {
       enable = true;
-      mobile = true;
+      mobile = false;
     };
   };
   desktops = {
@@ -60,7 +60,8 @@
   services.languagetool.enable = true;
 
   hardware = {
-    q3279vwf.enable = true;
+    # q3279vwf.enable = true;
+    fv43u.enable = true;
     audio = {
       preset.pipewire.enable = true;
       audio-share = {
@@ -108,9 +109,6 @@
   security.tpm2.enable = true;
   users.defaultUserShell = pkgs.zsh;
 
-  networking.hosts = {
-    "127.0.0.1:57461" = [ "ai.local" ];
-  };
   services.ollama = {
     enable = false;
     package = pkgs.ollama.override {

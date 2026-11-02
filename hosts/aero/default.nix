@@ -30,6 +30,7 @@
   xdg.forced-compliance.enable = true;
 
   usecases = {
+    localai.enable = true;
     gaming.enable = true;
     "3d-printing".enable = true;
     development = {
@@ -49,7 +50,10 @@
     walker.enable = true;
     waybar = {
       enable = true;
+      mobile = true;
       home-assistant = true;
+      strata = true;
+      strataHost = "192.168.0.84";
     };
   };
   desktops.hyprland = {
@@ -126,6 +130,9 @@
   ];
 
   users.users.${username} = {
+    openssh.authorizedKeys.keys = [
+      (builtins.readFile ../../admins/theaninova.id_ed25519_sk.pub)
+    ];
     isNormalUser = true;
     extraGroups = [
       "scanner"
@@ -143,6 +150,7 @@
   # List packages installed in system profile. To search, run:
   environment.systemPackages = with pkgs; [
     # Essential utils
+    nix-output-monitor
     usbutils
     usbimager
     uhubctl

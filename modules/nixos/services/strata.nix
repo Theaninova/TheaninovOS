@@ -23,6 +23,20 @@ let
         cfg.expertProfile
         "--expert-cache"
         "auto"
+        /*
+          # parking: conversations kept in host RAM, so an agent that comes back
+          # to a parked history reuses it instead of reading it again.
+          # min-tokens keeps a short side request (session title, summary) from
+          # evicting a long agent history; spread keeps a checkpoint near the
+          # point where a client rewrote its history, not only at the system prompt
+          "--conversation-cache-slots"
+          (toString cfg.cacheSlots)
+          "--conversation-cache-mib"
+          (toString cfg.cacheMib)
+          "--conversation-cache-min-tokens"
+          "2048"
+          "--prompt-cache-spread"
+        */
         "--prefill"
         "auto:32768"
         "--adapt-every"
@@ -34,19 +48,22 @@ let
         "--max-context"
         "262144"
         "--kv"
-        "fp16"
+        "int8"
         "--kv-resident"
         "32768"
         "--pool-workers"
         "15"
         "--vram-reserve-mib"
-        cfg.vramReserveMib
+        (toString cfg.vramReserveMib)
         "--vision"
         "--pcie-frac"
         "0.75"
         "--spec-min-p"
         "0.70"
-      ];
+      ]
+      # a slot decodes one token per window by default; with MTP active each slot
+      # also verifies one proposal, which costs VRAM for the slot's draft state
+      ++ lib.optionals (cfg.parallel > 1) [ "--batch-mtp" ];
       sampling = {
         temperature = 1.0;
         top_p = 0.95;
@@ -62,7 +79,13 @@ let
       model_name = cfg.modelName;
       log = "/var/lib/strata/engine.log";
       lib_dirs = [ "${pkgs.strataRocmRoot}/lib" ];
-      port = 8080;
+      # server.py binds 127.0.0.1 when the config names no host: aero reaches
+      # the API over the LAN, so the bind address is part of the generated config
+      host = "0.0.0.0";
+      port = cfg.port;
+      # server.py turns this into the engine's --batch N: N conversations open in
+      # batch slots, decoding together; a finished slot keeps its conversation
+      parallel = cfg.parallel;
       backend = "hip";
       vision = {
         exe = cfg.visionExe;
@@ -149,6 +172,35 @@ in
       description = "VRAM left free for the desktop; 0 hands the card to the model.";
     };
 
+    parallel = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 1;
+      description = ''
+        Requests decoding together (config "parallel" -> engine --batch N). 1: one at a
+        time. Each slot is a conversation cache: a finished slot keeps its prompt, answer
+        and last-turn checkpoint, so that conversation's next turn copies its state back
+        (50-60 ms) instead of reading the history again. Slots take VRAM the expert cache
+        would otherwise hold, and on a model whose experts run mostly on the CPU each
+        request loses speed (the gain is that nobody waits for a whole answer).
+      '';
+    };
+
+    cacheSlots = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 2;
+      description = "Conversations the engine parks in host RAM (--conversation-cache-slots).";
+    };
+
+    cacheMib = lib.mkOption {
+      type = lib.types.ints.unsigned;
+      default = 4096;
+      description = ''
+        Parking budget in MiB (--conversation-cache-mib). The engine's own default is 40%
+        of the RAM free above its floor, capped at 8192; naming it here makes the number
+        the flake's, not a value the engine picks at load. 0 turns parking off.
+      '';
+    };
+
     workDir = lib.mkOption {
       type = lib.types.str;
       default = "/home/${username}/Projects/Strata";
@@ -228,6 +280,8 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    networking.firewall.allowedTCPPorts = [ cfg.port ];
+
     systemd.services.strata = {
       description = "Strata inference server";
       after = [ "network-online.target" ];
@@ -237,8 +291,9 @@ in
       # enableAtBoot is the flip point (docs/hybrid-server-plan.md section 5).
       wantedBy = lib.mkIf cfg.enableAtBoot [ "default.target" ];
       # desktop mode never runs Strata: starting graphical stops it (mid-session
-      # `systemctl isolate graphical.target` included)
-      conflicts = [ "graphical.target" ];
+      # `systemctl isolate graphical.target` included). Armed with enableAtBoot:
+      # while Strata is a manual service a test start must not close the session
+      conflicts = lib.mkIf cfg.enableAtBoot [ "graphical.target" ];
       serviceConfig = {
         Type = "simple";
         User = cfg.user;
@@ -254,7 +309,9 @@ in
         # matches localai's pam memlock rule; the expert arena needs locked pages
         LimitMEMLOCK = "infinity";
         Restart = "no";
-        FailureAction = lib.mkIf cfg.restartOnCrash "reboot";
+        # reboot-on-crash is the headless server's semantics (plan §4); a manual
+        # test start on a desktop must not reboot the machine when the unit fails
+        FailureAction = lib.mkIf (cfg.restartOnCrash && cfg.enableAtBoot) "reboot";
         TimeoutStopSec = 30;
       };
     };
@@ -269,7 +326,9 @@ in
 
     systemd.timers.strata-watch = {
       description = "Strata health probe timer";
-      wantedBy = [ "multi-user.target" ];
+      # the headless server's watchdog: armed with enableAtBoot, so a manual
+      # test start on a desktop never reboots the machine
+      wantedBy = lib.mkIf cfg.enableAtBoot [ "multi-user.target" ];
       timerConfig = {
         OnBootSec = "60s";
         OnUnitActiveSec = "30s";
