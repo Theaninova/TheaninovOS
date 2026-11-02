@@ -38,6 +38,7 @@
     ./services/airprint.nix
     ./services/nfs.nix
     ./services/nfsclient.nix
+    ./services/strata.nix
 
     ./shell/dunst.nix
     ./shell/firefox-pip.nix

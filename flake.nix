@@ -29,6 +29,13 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    # local checkout: the engine is built from the tree (untracked build dirs are
+    # excluded, the build needs the tracked sources + the untracked tuning table
+    # stays a runtime path, not a build input)
+    strata = {
+      url = "/home/theaninova/Projects/Strata";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -67,6 +74,40 @@
                   })
                 ];
                 cubyz-bin = prev.callPackage ./overlays/cubyz-bin { };
+                # Strata (docs/hybrid-server-plan.md section 4): the engine builds
+                # against this exact ROCm env, so lib_dirs / ROCM_PATH / the
+                # llama.cpp git pin all arrive from nix - no store hashes in any
+                # hand-written config.
+                strataRocmRoot = prev.buildEnv {
+                  name = "strata-rocm-root";
+                  paths = with prev.rocmPackages; [
+                    clr
+                    hipcc
+                    rocblas
+                    hipblas
+                    hipblaslt
+                    hipblas-common
+                    hipcub
+                    rocprim
+                    rocm-runtime
+                    rocm-device-libs
+                  ];
+                  ignoreCollisions = true;
+                };
+                strata-llamacpp = prev.fetchFromGitHub {
+                  owner = "ggml-org";
+                  repo = "llama.cpp";
+                  rev = "3cf03257f219afbe7334045ff7c6a06ac68c627d";
+                  hash = "sha256-SRGoXa+4ACBCB3eaG9XFYhMN1i0FyPEy9Rrer+dFGYI=";
+                };
+                strata = prev.callPackage ./overlays/strata {
+                  strata-src = inputs.strata;
+                  rocmRoot = final.strataRocmRoot;
+                  strata-llamacpp = final.strata-llamacpp;
+                };
+                strata-server = prev.callPackage ./overlays/strata/server.nix {
+                  strata-src = inputs.strata;
+                };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };
                 gbmonctl = prev.callPackage ./overlays/gbmonctl { };
@@ -198,5 +239,9 @@
       };
 
       nixosModules.theaninovos = import ./modules/nixos;
+
+      # the overlay'd package set, exposed for nix build of individual packages
+      # (hosts already get the same set through mkHost's legacyPackages)
+      legacyPackages = legacyPackages { };
     };
 }

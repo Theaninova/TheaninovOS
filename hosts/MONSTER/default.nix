@@ -45,6 +45,12 @@
     # windows-vm.enable = true;
   };
 
+  services.strata = {
+    enable = true;
+    # enableAtBoot flips with the mode switch (docs/hybrid-server-plan.md section 5)
+    enableAtBoot = false;
+  };
+
   shell.components = {
     firefox-pip.enable = true;
     grimblast.enable = true;
