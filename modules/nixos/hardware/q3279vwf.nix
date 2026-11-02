@@ -40,15 +40,16 @@ in
         {
           output = "HDMI-A-1";
           mode = "2560x1440@75";
-          position = "0x0";
+          position = "1080x400";
           scale = 1;
         }
         {
-          output = "DP-2";
+          output = "DP-3";
           mode = "1920x1080@144";
-          position = "auto-center-right";
+          position = "0x0";
+          reserved_area.left = 10;
           scale = 1;
-          transform = 3;
+          transform = 1;
         }
       ];
     };

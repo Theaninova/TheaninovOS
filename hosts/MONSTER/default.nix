@@ -25,7 +25,10 @@
     # GB" behaviour. Strata's arena and streamed KV are page-locked and never
     # swap; only the tail (server, vision reader, desktop) is, and that tail is
     # what this keeps in RAM.
-    kernelParams = [ "zswap.enabled=0" "zswap.max_pool_percent=0" ];
+    kernelParams = [
+      "zswap.enabled=0"
+      "zswap.max_pool_percent=0"
+    ];
 
     loader = {
       systemd-boot = {
@@ -119,20 +122,8 @@
 
   hardware = {
     amdgpu.preset.default.enable = true;
-    audio = {
-      preset.pipewire.enable = true;
-      audio-share = {
-        enable = true;
-        partner = {
-          ip = "192.168.0.51";
-          name = "Luci";
-          combine = "astro-a50-eq-harman-in";
-        };
-      };
-    };
     cc1.enable = true;
-    fv43u.enable = false;
-    astro-a50.enable = true;
+    fv43u.enable = true;
     # virtual-camera.enable = true;
     hid-fanatecff.enable = true;
 

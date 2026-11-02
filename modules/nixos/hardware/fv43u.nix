@@ -41,21 +41,13 @@ in
       };
       wayland.windowManager.hyprland.settings = {
         config = {
-          /*
-            scrolling = {
-              column_width = 0.4;
-              focus_fit_method = 0;
-              fullscreen_on_one_column = false;
-              wrap_focus = false;
-            };
-          */
-          general.layout = "master";
-          master = {
-            orientation = "center";
-            mfact = 0.5;
-            always_keep_position = true;
+          scrolling = {
+            column_width = 0.4;
+            focus_fit_method = 0;
+            fullscreen_on_one_column = false;
+            wrap_focus = false;
           };
-          render.direct_scanout = 0;
+          # render.direct_scanout = 0;
           xwayland.force_zero_scaling = true;
           misc.vrr = 2; # VA suffers from VRR flicker
           # quirks.prefer_hdr = 1;
@@ -71,19 +63,20 @@ in
           spring = "default";
           style = "slidevert";
         };
-        monitor = {
-          output = "DP-3";
-          mode = "3840x2160@144";
-          position = "0x0";
-          scale = 1;
-          #bitdepth = 10;
-          #reserved_area.top = 80;
-          reserved_area.top = 180;
-          sdr_min_luminance = 0.25;
-          sdr_max_luminance = 250;
-          icc = toString ./fv43u.icc;
-          # cm = "dcip3";
-        };
+        monitor = [
+          {
+            output = "DP-1";
+            mode = "3840x2160@144";
+            position = "0x0";
+            scale = 1;
+            # bitdepth = 8;
+            reserved_area.top = 80;
+            sdr_min_luminance = 0.25;
+            sdr_max_luminance = 250;
+            icc = toString ./fv43u.icc;
+            # cm = "dcip3";
+          }
+        ];
       };
 
       programs.waybar.settings.mainBar =

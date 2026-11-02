@@ -60,14 +60,13 @@
   services.languagetool.enable = true;
 
   hardware = {
-    # q3279vwf.enable = true;
-    fv43u.enable = true;
+    q3279vwf.enable = true;
     audio = {
       preset.pipewire.enable = true;
       audio-share = {
         enable = true;
         partner = {
-          ip = "192.168.0.84";
+          ip = "192.168.0.49";
           name = "Thea";
           combine = "alsa_output.usb-SteelSeries_Arctis_Pro_Wireless-00.pro-output-0";
         };
@@ -156,15 +155,6 @@
       "kvm"
     ];
   };
-
-  /*
-    services.nfshare = {
-      enable = true;
-      allowedIps = [ "192.168.0.84" ];
-      baseDir = "/export";
-      exportedDirs = [ "shared" ];
-    };
-  */
 
   # List packages installed in system profile. To search, run:
   environment.systemPackages = with pkgs; [
