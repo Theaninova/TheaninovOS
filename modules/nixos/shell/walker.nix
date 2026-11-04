@@ -22,7 +22,7 @@ in
             _args = [
               "SUPER + SUPER_L"
               (lib.generators.mkLuaInline "hl.dsp.exec_cmd('uwsm app -- ${lib.getExe pkgs.walker}')")
-              { release = true; }
+              { click = true; }
             ];
           }
         ];

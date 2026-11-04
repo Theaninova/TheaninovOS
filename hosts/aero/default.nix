@@ -120,10 +120,13 @@
 
   services.airprint.enable = true;
 
+  # opencode-mem background auto-capture runs this small model locally on aero's
+  # nvidia card, so capture never competes with Strata (MONSTER) on 8095.
+  services.captureLlama.enable = true;
+
   services.power-profiles-daemon.enable = true;
 
   programs.zsh.enable = true;
-  programs.coolercontrol.enable = true;
   security.sudo.configFile = ''
     Defaults env_reset,pwfeedback,passprompt="󰟵  "
   '';

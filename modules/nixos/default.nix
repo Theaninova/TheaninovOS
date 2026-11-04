@@ -36,6 +36,7 @@
     ./usecases/windows-vm.nix
 
     ./services/airprint.nix
+    ./services/capture-llama.nix
     ./services/nfs.nix
     ./services/nfsclient.nix
     ./services/strata.nix

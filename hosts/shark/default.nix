@@ -115,16 +115,7 @@
       config.rocmSupport = false;
     };
   };
-  services.open-webui = {
-    enable = false;
-    port = 57461;
-    environment = {
-      ANONYMIZED_TELEMETRY = "False";
-      DO_NOT_TRACK = "True";
-      SCARF_NO_ANALYTICS = "True";
-      WEBUI_AUTH = "False";
-    };
-  };
+  programs.coolercontrol.enable = true;
 
   services.openssh = {
     enable = true;

@@ -19,18 +19,21 @@ in
 
     home-manager.users.${username}.wayland.windowManager.hyprland.settings = {
       config = {
-        general.layout = "master";
+        general.layout = "dwindle";
         master = {
           orientation = "right";
           mfact = 0.65;
           always_keep_position = false;
+        };
+        dwindle = {
+          smart_split = true;
         };
         xwayland.force_zero_scaling = true;
         misc.vrr = 0; # VA suffers from VRR flicker
       };
       workspace_rule = [
         {
-          workspace = "m[DP-2]";
+          workspace = "m[DP-3]";
           layout_opts = {
             orientation = "top";
           };

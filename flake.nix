@@ -111,6 +111,21 @@
                 strata-server = prev.callPackage ./overlays/strata/server.nix {
                   strata-src = final.strata-src;
                 };
+                # Small instruct model for opencode-mem's background auto-capture on
+                # aero. Instruct-2507 is non-thinking by default and stronger at tool
+                # calls than base Qwen3-4B, which is what auto-capture needs. Pinned
+                # content-hash, like strata-src, so `.#aero` evaluates from any host;
+                # the 2.5 GB GGUF lives in the store, not a runtime download.
+                captureModel = prev.stdenvNoCC.mkDerivation {
+                  pname = "qwen3-4b-instruct-2507-gguf";
+                  version = "Q4_K_M";
+                  src = prev.fetchurl {
+                    url = "https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
+                    hash = "sha256-jNtXy7iA0xNzapvE49PSSF8UW14ZzzN4N0bnU+gmQfw=";
+                  };
+                  dontUnpack = true;
+                  installPhase = "install -D $src $out/Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
+                };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };
                 gbmonctl = prev.callPackage ./overlays/gbmonctl { };

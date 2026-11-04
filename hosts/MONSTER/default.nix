@@ -71,7 +71,7 @@
     # parallel > 1 needs --resident-budget-gib on the engine first (a smaller
     # arena funds the extra slots).
     parallel = 1;
-    cacheSlots = 2;
+    cacheSlots = 1;
     cacheMib = 8192;
     # headless AI boot: strata starts with the machine, the graphical conflict,
     # the reboot-on-crash and the health watchdog come with enableAtBoot
