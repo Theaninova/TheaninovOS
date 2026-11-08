@@ -196,6 +196,7 @@
 
   networking = {
     firewall.allowedUDPPorts = [ 50765 ];
+    firewall.allowedTCPPorts = [ 4173 ];
 
     networkmanager = {
       enable = true;

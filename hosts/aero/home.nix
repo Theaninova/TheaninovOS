@@ -68,6 +68,24 @@
           scale = 1;
         }
       ];
+      window_rule = [
+        {
+          name = "mhke";
+          match = {
+            class = "^(MHKe-XXL\\.exe)$";
+            title = "^(Moorhuhn Kart Extra)$";
+          };
+          float = true;
+          no_follow_mouse = true;
+          opaque = true;
+          pin = true;
+          fullscreen_state = "2 0";
+          move = "240 8";
+          keep_aspect_ratio = true;
+          border_size = 0;
+          animation = "fade";
+        }
+      ];
     };
     /*
       extraLuaFiles."monitors.lua" = {

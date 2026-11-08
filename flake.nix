@@ -111,20 +111,15 @@
                 strata-server = prev.callPackage ./overlays/strata/server.nix {
                   strata-src = final.strata-src;
                 };
-                # Small instruct model for opencode-mem's background auto-capture on
-                # aero. Instruct-2507 is non-thinking by default and stronger at tool
-                # calls than base Qwen3-4B, which is what auto-capture needs. Pinned
-                # content-hash, like strata-src, so `.#aero` evaluates from any host;
-                # the 2.5 GB GGUF lives in the store, not a runtime download.
                 captureModel = prev.stdenvNoCC.mkDerivation {
-                  pname = "qwen3-4b-instruct-2507-gguf";
+                  pname = "lfm3-gguf";
                   version = "Q4_K_M";
                   src = prev.fetchurl {
-                    url = "https://huggingface.co/lmstudio-community/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
-                    hash = "sha256-jNtXy7iA0xNzapvE49PSSF8UW14ZzzN4N0bnU+gmQfw=";
+                    url = "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/main/LFM3-1.7B-Q4_K_M.gguf";
+                    hash = "sha256-N5Ph5uImaRnW4BUociG0EQAXWpjt2rqS4RGu07Bck8Q=";
                   };
                   dontUnpack = true;
-                  installPhase = "install -D $src $out/Qwen3-4B-Instruct-2507-Q4_K_M.gguf";
+                  installPhase = "install -D $src $out/LFM3-1.7B-Q4_K_M.gguf";
                 };
                 matugen = matugen.packages.${prev.system}.default;
                 gccdiag = prev.callPackage ./overlays/gccdiag { };
@@ -149,6 +144,19 @@
                 plymouth = prev.plymouth.overrideAttrs (
                   final: prev: {
                     patches = prev.patches ++ [ ./overlays/plymouth/drm-close-fb.patch ];
+                  }
+                );
+                # shortcut: neovide 0.17.1 src/cargo hashes are duplicated from Skia in nixpkgs (build fails);
+                # fixed by NixOS/nixpkgs#583658 — delete this once the nixpkgs input includes 2cc8df229.
+                neovide = prev.neovide.overrideAttrs (
+                  finalAttrs: prevAttrs: {
+                    src = prev.fetchFromGitHub {
+                      owner = "neovide";
+                      repo = "neovide";
+                      tag = finalAttrs.version;
+                      hash = "sha256-trl/YctM/E9vIXeJfwBEZLfNK7LS5fEaWthTbeg7Ba0=";
+                    };
+                    cargoHash = "sha256-WS44afUizU6qhXQY77TayNRvlUoS6GrBZ/uaXk+gjU0=";
                   }
                 );
               })

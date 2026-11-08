@@ -19,8 +19,34 @@ in
     i18n = {
       inputMethod = {
         enable = true;
-        type = "ibus";
-        ibus.engines = [ pkgs.ibus-engines.anthy ];
+        type = "fcitx5";
+        fcitx5 = {
+          # Pinyin via chinese-addons; anthy carries over the Japanese input
+          # the old ibus setup provided. chinese-addons lives in qt6Packages.
+          addons = [
+            pkgs.fcitx5-anthy
+            pkgs.qt6Packages.fcitx5-chinese-addons
+          ];
+          # Wayland-native apps (GTK, Qt6, browsers) talk to fcitx5 over the
+          # IM portal served by xdg-desktop-portal-hyprland; forcing
+          # GTK_IM_MODULE/QT_IM_MODULE=fcitx would bypass it. X11 GTK keeps
+          # fcitx through the gtk extraConfig the home-manager module writes.
+          waylandFrontend = true;
+          # Seed profile (ends up in /etc/xdg/fcitx5/profile): English is the
+          # active layout, Ctrl+Space toggles Pinyin. A user-edited profile in
+          # ~/.config/fcitx5 overrides this.
+          settings.inputMethod = {
+            GroupOrder."0" = "Default";
+            "Groups/0" = {
+              Name = "Default";
+              "Default Layout" = "us";
+              DefaultIM = "keyboard";
+            };
+            "Groups/0/Items/0".Name = "keyboard-us";
+            "Groups/0/Items/1".Name = "pinyin";
+            "Groups/0/Items/2".Name = "anthy";
+          };
+        };
       };
       defaultLocale = "en_GB.UTF-8";
       extraLocaleSettings = {
