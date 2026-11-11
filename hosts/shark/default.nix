@@ -27,6 +27,7 @@
   xdg.forced-compliance.enable = true;
 
   usecases = {
+    localai.enable = true;
     gaming.enable = true;
     "3d-printing".enable = true;
     development.enable = true;
@@ -58,6 +59,10 @@
 
   services.airprint.enable = true;
   services.languagetool.enable = true;
+
+  # opencode-mem background auto-capture runs this small model locally on aero's
+  # nvidia card, so capture never competes with Strata (MONSTER) on 8095.
+  services.captureLlama.enable = true;
 
   hardware = {
     q3279vwf.enable = true;

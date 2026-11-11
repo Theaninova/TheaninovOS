@@ -47,6 +47,7 @@ in
           pkgs.lib.generators.toINI { } {
             ${cfg.alias} = {
               model = cfg.modelPath;
+              parallel = 2;
               jinja = true;
               n-gpu-layers = 99;
               flash-attn = "on";
