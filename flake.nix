@@ -100,8 +100,8 @@
                 strata-src = prev.fetchFromGitHub {
                   owner = "Niko1221";
                   repo = "Strata";
-                  rev = "c62d5e3a15b40ea51c96aae9e8d36928965f53ab";
-                  hash = "sha256-eFuyhZQQNoskUXGB/RkaPvBslg16PZjCS3c8xyl4oZk=";
+                  rev = "13eedf552417a6a791a7d13c6597e24300ee3a09";
+                  hash = "sha256-50Z0ks2k6f+UsSJwOq528l4eIUnh+12/PH/KU+5sR0Y=";
                 };
                 strata = prev.callPackage ./overlays/strata {
                   strata-src = final.strata-src;
