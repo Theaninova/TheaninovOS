@@ -64,10 +64,10 @@
 
   services.strata = {
     enable = true;
-    # 62 GiB of RAM, IQ3_XXS: the arena (42.9 GiB, page-locked) plus the dense
-    # side is ~60 GiB, so one live conversation at a time and no parking budget
-    # (the parking args in the service module are commented out). int8 KV costs
-    # 13.7 KB per context token: 1.75 GiB at 131K, 3.6 GiB at 262K.
+    # 62 GiB of RAM, UD-IQ2_XS: smaller than the IQ3_XXS build this replaces, so the
+    # expert arena leaves more RAM to spare (re-measure the load and put the arena
+    # numbers back). int8 KV costs 13.7 KB per context token (it follows the
+    # architecture, not the quant): 1.75 GiB at 131K, 3.6 GiB at 262K.
     # parallel > 1 needs --resident-budget-gib on the engine first (a smaller
     # arena funds the extra slots).
     parallel = 1;

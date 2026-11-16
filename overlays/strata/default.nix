@@ -13,7 +13,7 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "strata-engine";
   # project version of the engine build; keep in step with CMakeLists.txt on bumps
-  version = "0.1.59.1";
+  version = "0.1.61";
 
   src = strata-src;
 
@@ -43,6 +43,9 @@ stdenv.mkDerivation (finalAttrs: {
     "-DSTRATA_ENABLE_HIP=ON"
     "-DSTRATA_MMQ_KQUANTS=ON"
     "-DSTRATA_PREFILL_MMQ=ON"
+    # 0.2.15 gates the HIP MMQ build behind STRATA_MMQ (strata_hip_mmq() fires only
+    # with MMQ + PREFILL_MMQ together); without it the prefill silently loses MMQ.
+    "-DSTRATA_MMQ=ON"
     "-DSTRATA_Q6K_EXPERTS=ON"
     "-DSTRATA_ENABLE_CUDA=OFF"
     "-DSTRATA_BUILD_TESTS=OFF"

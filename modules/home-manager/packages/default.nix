@@ -40,6 +40,7 @@
     signal-desktop
 
     # office
+    euro-office-desktopeditors
     apostrophe
 
     # creative

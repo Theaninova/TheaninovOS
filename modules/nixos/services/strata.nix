@@ -14,13 +14,11 @@ let
       exe = "${cfg.package}/bin/strata";
       args = [
         "--pack"
-        cfg.packPath
+        "/home/theaninova/Projects/Strata-data/packs/unsloth-ud-iq2_xs"
         "--native"
-        cfg.modelPath
-        "--ple-gguf"
-        cfg.modelPath
+        "/home/theaninova/Projects/Strata-data/models/unsloth-UD-IQ2_XS/Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf"
         "--expert-profile"
-        cfg.expertProfile
+        "/home/theaninova/Projects/Strata/data/expert-profile.bin"
         "--expert-cache"
         "auto"
         /*
@@ -44,7 +42,7 @@ let
         "--spec"
         "4"
         "--mtp"
-        cfg.mtpPath
+        "/home/theaninova/Projects/Strata-data/mtp/rt"
         "--max-context"
         "262144"
         "--kv"
@@ -54,7 +52,7 @@ let
         "--pool-workers"
         "15"
         "--vram-reserve-mib"
-        (toString cfg.vramReserveMib)
+        "0"
         "--vision"
         "--pcie-frac"
         "0.75"
@@ -209,14 +207,14 @@ in
 
     packPath = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${username}/Projects/Strata-data/packs/swift-iq3_xxs";
+      default = "/home/${username}/Projects/Strata-data/packs/unsloth-ud-iq2_xs";
     };
 
     modelPath = lib.mkOption {
       type = lib.types.str;
       default =
-        "/home/${username}/Projects/Strata-data/models/swift-IQ3_XXS/"
-        + "Swift-Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf";
+        "/home/${username}/Projects/Strata-data/models/unsloth-UD-IQ2_XS/"
+        + "Qwen3.8-Flash-Next-UD-IQ2_XS-00001-of-00003.gguf";
       description = "Sharded GGUF: the first shard is the path the engine takes.";
     };
 
@@ -227,7 +225,7 @@ in
 
     tokenizerPath = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${username}/Projects/Strata-data/packs/swift-iq3_xxs/tokenizer";
+      default = "/home/${username}/Projects/Strata-data/packs/unsloth-ud-iq2_xs/tokenizer";
     };
 
     visionExe = lib.mkOption {
@@ -258,7 +256,7 @@ in
 
     modelName = lib.mkOption {
       type = lib.types.str;
-      default = "swift-1.5-iq3_xxs";
+      default = "unsloth-UD-IQ2_XS";
     };
 
     apiKeysFile = lib.mkOption {
