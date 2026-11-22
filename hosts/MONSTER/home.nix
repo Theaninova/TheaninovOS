@@ -29,6 +29,7 @@
     ];
   programs.git = {
     enable = true;
+    lfs.enable = true;
     signing = {
       format = "openpgp";
       key = "6C9E EFC5 1AE0 0131 78DE B9C8 68FF FB1E C187 88CA";

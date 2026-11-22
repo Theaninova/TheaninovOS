@@ -29,7 +29,7 @@ in
           smart_split = true;
         };
         xwayland.force_zero_scaling = true;
-        misc.vrr = 0; # VA suffers from VRR flicker
+        misc.vrr = 2; # VA suffers from VRR flicker
       };
       workspace_rule = [
         {
@@ -42,13 +42,13 @@ in
       monitor = [
         {
           output = "DP-3";
-          mode = "2560x1440@75";
+          mode = "2560x1440@60";
           position = "1080x400";
           scale = 1;
         }
         {
           output = "HDMI-A-1";
-          mode = "1920x1080@144";
+          mode = "1920x1080@60";
           position = "0x0";
           reserved_area.left = 10;
           scale = 1;

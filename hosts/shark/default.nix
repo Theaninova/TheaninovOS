@@ -178,6 +178,7 @@
     neovim
     mc
     git
+    git-lfs
     p7zip
     fzf
     eza
