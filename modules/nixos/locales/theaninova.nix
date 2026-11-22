@@ -2,6 +2,7 @@
   pkgs,
   lib,
   config,
+  username,
   ...
 }:
 with lib;
@@ -15,6 +16,14 @@ in
   };
 
   config = mkIf cfg.enable {
+    home-manager.users.${username}.services.i18n.inputMethod = {
+      enable = true;
+      type = "fcitx5";
+      fcitx5 = {
+        addons = config.i18n.inputMethod.fcitx5.addons;
+        waylandFrontend = true;
+      };
+    };
     time.timeZone = "Europe/Berlin";
     i18n = {
       inputMethod = {

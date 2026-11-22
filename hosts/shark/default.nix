@@ -51,7 +51,7 @@
   desktops = {
     hyprland.enable = true;
   };
-  locale.preset.theaninova.enable = true;
+  locale.preset.luci.enable = true;
 
   services.xserver = {
     videoDrivers = [ "nvidia" ];

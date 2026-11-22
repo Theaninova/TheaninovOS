@@ -1,18 +1,9 @@
-{ pkgs, config, homeDirectory, osConfig, ... }:
 {
-  # Fcitx5 daemon per graphical session; addons and IME settings come from
-  # the system locale preset (modules/nixos/locales/theaninova.nix).
-  # The headless hosts never reach graphical-session.target, so the unit
-  # stays inert there.
-  i18n.inputMethod = {
-    enable = true;
-    type = "fcitx5";
-    fcitx5 = {
-      addons = osConfig.i18n.inputMethod.fcitx5.addons;
-      waylandFrontend = true;
-    };
-  };
-
+  pkgs,
+  config,
+  ...
+}:
+{
   services = {
     gpg-agent = {
       enable = true;

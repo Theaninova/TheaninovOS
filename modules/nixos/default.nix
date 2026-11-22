@@ -26,6 +26,7 @@
     ./hardware/virtual-camera.nix
 
     ./locales/theaninova.nix
+    ./locales/luci.nix
 
     ./usecases/3d-printing.nix
     ./usecases/development.nix
