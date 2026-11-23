@@ -8,7 +8,7 @@
   imports = [ ./hardware-configuration.nix ];
 
   boot = {
-    loader.timeout = 0;
+    loader.timeout = 5;
 
     quiet.enable = true;
 
