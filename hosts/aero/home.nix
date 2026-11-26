@@ -13,6 +13,7 @@
     packages = with pkgs; [
       blueman
       kdePackages.okular
+      meshroom
       (pkgs.writeShellApplication {
         name = "shut";
         text = ''

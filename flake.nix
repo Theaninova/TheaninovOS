@@ -130,6 +130,17 @@
                 rastertokpsl-re = prev.callPackage ./overlays/rastertokpsl-re { };
                 usb-sniffer = prev.callPackage ./overlays/usb-sniffer { };
                 gamma-launcher = prev.callPackage ./overlays/gamma-launcher { };
+                meshroom = prev.callPackage ./overlays/meshroom {
+                  # renamed/undashed names; the derivation takes identifier-safe args
+                  alsaLib = prev.alsa-lib;
+                  xcbCursor = prev.libxcb-cursor;
+                  xcbImage = prev.libxcb-image;
+                  xcbKeysyms = prev.libxcb-keysyms;
+                  xcbRenderUtil = prev.libxcb-render-util;
+                  xcbWm = prev.libxcb-wm;
+                  gdkPixbuf = prev."gdk-pixbuf";
+                  rdmaCore = prev.rdma-core;
+                };
                 vimPlugins = prev.vimPlugins // {
                   strudel-nvim = prev.callPackage ./overlays/strudel-nvim { };
                   vim-tidal = tidalcycles.packages.${prev.system}.vim-tidal;

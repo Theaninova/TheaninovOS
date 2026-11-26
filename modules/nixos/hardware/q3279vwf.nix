@@ -43,7 +43,8 @@ in
         {
           output = "DP-3";
           mode = "2560x1440@60";
-          position = "1080x400";
+          # position = "1080x400";
+          position = "1920x400";
           scale = 1;
         }
         {
@@ -52,7 +53,7 @@ in
           position = "0x0";
           reserved_area.left = 10;
           scale = 1;
-          transform = 1;
+          # transform = 1;
         }
       ];
     };

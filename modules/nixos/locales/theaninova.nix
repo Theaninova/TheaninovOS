@@ -16,7 +16,8 @@ in
   };
 
   config = mkIf cfg.enable {
-    home-manager.users.${username}.services.i18n.inputMethod = {
+    # home-manager moved `services.i18n.inputMethod` to `i18n.inputMethod`.
+    home-manager.users.${username}.i18n.inputMethod = {
       enable = true;
       type = "fcitx5";
       fcitx5 = {

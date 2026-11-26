@@ -15,6 +15,7 @@
       kdePackages.okular
       bitbox
       gamma-launcher
+      meshroom
       (pkgs.writeShellApplication {
         name = "shut";
         text = ''
