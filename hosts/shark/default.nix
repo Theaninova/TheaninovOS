@@ -19,6 +19,23 @@
       systemd-boot = {
         enable = true;
         configurationLimit = 10;
+        # @saved: the entry picked in the menu last time boots next time.
+        # The NixOS builder hardcodes "default nixos-*" into loader.conf,
+        # so override it with a loader.conf.d drop-in (parsed afterwards).
+        extraFiles."loader/loader.conf.d/saved.conf" =
+          pkgs.writeText "saved.conf" "default @saved\n";
+        # The shell on the ESP is the only way to chainload a loader from
+        # another disk: sd-boot cannot read files off foreign ESPs. HD1a: is
+        # the firmware device handle of the CachyOS disk (HD(1,GPT) p1) -
+        # verify in the EDK2 UEFI Shell menu entry with `map -c` if the
+        # entry stops working after hardware changes.
+        edk2-uefi-shell.enable = true;
+        extraEntries."cachyos.conf" = ''
+          title CachyOS
+          efi /efi/edk2-uefi-shell/shell.efi
+          options -nointerrupt -nomap -noversion HD1a:EFI\\LIMINE\\LIMINE_X64.EFI
+          sort-key o_cachyos
+        '';
       };
       efi.canTouchEfiVariables = true;
     };
